@@ -187,6 +187,10 @@
 	export let onRecordedAudio: ((file: File) => unknown) | null = null;
 	export let callActive = false;
 	export let callEnabled = true;
+	export let onRealtimeCall: () => Promise<void> | void = () => {
+		voiceCall.set(true);
+		showTabs.set(true);
+	};
 
 	export let autoScroll = false;
 	export let generating = false;
@@ -3169,8 +3173,7 @@
 															}
 
 															if ($config?.audio?.realtime?.enabled) {
-																voiceCall.set(true);
-																showTabs.set(true);
+																await onRealtimeCall();
 																return;
 															}
 

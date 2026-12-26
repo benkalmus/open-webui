@@ -7146,6 +7146,7 @@
 										on:typing={(event) => emitTyping(event.detail)}
 										callActive={!!(bridge?.connected || bridge?.connecting)}
 										callEnabled={!isShared}
+										onRealtimeCall={openCallOverlay}
 										bind:this={messageInput}
 										history={inputHistory}
 										{runIds}
@@ -7279,6 +7280,7 @@
 										on:typing={(event) => emitTyping(event.detail)}
 										callActive={!!(bridge?.connected || bridge?.connecting)}
 										callEnabled={!isShared}
+										onRealtimeCall={openCallOverlay}
 										bind:this={messageInput}
 										history={inputHistory}
 										{runIds}
