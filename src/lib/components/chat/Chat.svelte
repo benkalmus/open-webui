@@ -3021,6 +3021,7 @@
 	onDestroy(() => releaseCallWakeLock());
 
 	const bridgeCancellations = new Map<string, () => void>();
+	let voiceMetadataChatId = '';
 	const visibleMessageText = (message: any) =>
 		getOutputText(message?.output) || removeAllDetails(message?.content ?? '');
 
@@ -3116,6 +3117,18 @@
 			await updateChatById(getAccessToken(), $chatId, {
 				history: { currentId: history.currentId, messages: changedMessages }
 			});
+			if (
+				role === 'user' &&
+				$chatId !== voiceMetadataChatId &&
+				(!chat?.title || chat.title === 'New Chat')
+			) {
+				voiceMetadataChatId = $chatId;
+				const modelId = selectedModelIds[0];
+				const initialTitle = chat?.title || 'New Chat';
+				void generateVoiceChatMetadata($chatId, modelId, content, initialTitle).catch((error) => {
+					console.error('Could not save voice chat metadata', error);
+				});
+			}
 		}
 		return id;
 	};
