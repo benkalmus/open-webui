@@ -452,6 +452,10 @@ async def realtime_call(ws: WebSocket):
         async with asyncio.timeout(30):
             async with asyncio.timeout(15):
                 ws_url, headers = await _get_realtime_connection(config)
+                if chat_id:
+                    # Local speech proxies can use this to resume the conversation's
+                    # persistent agent session. They strip it before forwarding upstream.
+                    headers['X-OpenWebUI-Chat-Id'] = chat_id
                 if ENABLE_FORWARD_USER_INFO_HEADERS:
                     headers = include_user_info_headers(headers, user)
                 session = await get_session()
