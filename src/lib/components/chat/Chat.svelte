@@ -3392,7 +3392,7 @@
 
 	// Web functions
 
-	const openCallOverlay = () => {
+	const openCallOverlay = async () => {
 		if (isShared) return;
 
 		if (!($user?.role === 'admin' || ($user?.permissions?.chat?.call ?? true))) {
@@ -3420,6 +3420,16 @@
 		) {
 			toast.error($i18n.t('Call feature is not supported when using Web STT engine'));
 			return;
+		}
+
+		if (!$chatId && !$temporaryChat) {
+			try {
+				const createdChatId = await initChatHandler(history);
+				if (!createdChatId) return;
+			} catch (error) {
+				toast.error(`${error}`);
+				return;
+			}
 		}
 
 		voiceCall.set(true);
