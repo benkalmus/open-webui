@@ -137,8 +137,12 @@ class CallProtocol:
             if not pcm or len(pcm) > 48000 or len(pcm) % 2:
                 raise ValueError('Invalid microphone audio')
             return event
-        if kind in {'input_audio_buffer.commit', 'input_audio_buffer.clear'} and set(event) == {'type'}:
+        if kind == 'input_audio_buffer.commit' and set(event) == {'type'}:
             return event
+        if kind == 'input_audio_buffer.clear' and set(event) == {'type'}:
+            # HF's realtime server has no input-buffer clear event; forwarding it
+            # triggers a provider error that closes the call.
+            return None
         if kind == 'response.cancel' and set(event) == {'type', 'response_id'}:
             if event['response_id'] not in self.responses:
                 raise ValueError('Unknown response')
@@ -533,6 +537,8 @@ async def realtime_call(ws: WebSocket):
                     await ws.send_json(
                         {'type': 'bridge.error', 'message': 'Invalid audio truncation request', 'fatal': False}
                     )
+                    continue
+                if not command:
                     continue
                 if event['type'] == 'bridge.result':
                     protocol.requested.add(f'result:{event["call_id"]}')
