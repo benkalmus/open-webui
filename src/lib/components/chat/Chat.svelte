@@ -3435,7 +3435,7 @@
 			return;
 		}
 
-		if (!$chatId && !$temporaryChat) {
+		if ((!$chatId || isTemporaryChatId($chatId)) && !$temporaryChat) {
 			try {
 				const createdChatId = await initChatHandler(history);
 				if (!createdChatId) return;

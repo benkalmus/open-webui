@@ -402,6 +402,7 @@ async def realtime_call(ws: WebSocket):
         if user.role != 'admin' and not await has_permission(user.id, 'chat.call', config.get('user.permissions', {})):
             raise ValueError('Call permission denied')
         chat_id = auth.get('chat_id')
+        log.debug(f'realtime auth chat_id={chat_id!r}')
         if chat_id:
             if not isinstance(chat_id, str):
                 raise ValueError('Invalid chat')
