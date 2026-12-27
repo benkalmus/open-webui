@@ -485,6 +485,7 @@ async def realtime_call(ws: WebSocket):
             event = await upstream.receive_json()
             if event.get('type') != 'session.created':
                 raise ValueError('Provider did not create a voice session')
+            session_id = (event.get('session') or {}).get('id')
             await upstream.send_json(
                 {
                     'type': 'session.update',
@@ -519,7 +520,15 @@ async def realtime_call(ws: WebSocket):
             event = await upstream.receive_json()
             if event.get('type') != 'session.updated':
                 raise ValueError('Provider rejected voice configuration. Check model, voice, and transcription model.')
-        await ws.send_json({'type': 'bridge.ready', 'model': voice_model, 'voice': voice, 'sample_rate': 24000})
+        await ws.send_json(
+            {
+                'type': 'bridge.ready',
+                'model': voice_model,
+                'voice': voice,
+                'sample_rate': 24000,
+                **({'session_id': session_id} if session_id else {}),
+            }
+        )
 
         async def client_events():
             while True:
@@ -601,7 +610,7 @@ async def realtime_call(ws: WebSocket):
             if isinstance(exc, aiohttp.ClientConnectionResetError)
             else ('Voice connection timed out' if isinstance(exc, TimeoutError) else 'Voice connection failed')
         )
-        log.info('Bridge closed: user_id=%s error_type=%s', user.id if user else None, type(exc).__name__)
+        log.info('Bridge closed: user_id=%s error_type=%s detail=%s', user.id if user else None, type(exc).__name__, detail)
         with contextlib.suppress(Exception):
             await ws.send_json({'type': 'bridge.error', 'message': detail})
     finally:
